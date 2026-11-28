@@ -14,6 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: zip 압축 풀기
+        run: unzip -q dream-voice.zip
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,13 +33,15 @@ jobs:
           echo "VERSION_CODE=$(( ($(date +%s) - 1767225600) / 60 ))" >> $GITHUB_ENV
 
       - name: 앱 화면에 빌드 날짜 넣기
+        working-directory: dream-voice
         run: sed -i "s/__BUILD_DATE__/${BUILD_DATE}/" app/src/main/assets/index.html
 
       - name: APK 빌드
+        working-directory: dream-voice
         run: gradle assembleRelease -PVERSION_CODE=$VERSION_CODE -PVERSION_NAME=$VERSION_NAME
 
       - name: APK 이름 정하기
-        run: cp app/build/outputs/apk/release/app-release.apk DreamVoice-${VERSION_NAME}.apk
+        run: cp dream-voice/app/build/outputs/apk/release/app-release.apk DreamVoice-${VERSION_NAME}.apk
 
       - uses: actions/upload-artifact@v4
         with:
